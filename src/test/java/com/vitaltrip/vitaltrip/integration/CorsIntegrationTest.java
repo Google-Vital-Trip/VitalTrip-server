@@ -62,16 +62,6 @@ class CorsIntegrationTest {
     }
 
     @Test
-    @DisplayName("first-aid 필터 체인에서도 허용되지 않은 Origin은 거부된다")
-    void firstAidChain_DisallowedOrigin() throws Exception {
-        mockMvc.perform(options("/api/first-aid/advice")
-                        .header(HttpHeaders.ORIGIN, DISALLOWED_ORIGIN)
-                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST"))
-                .andExpect(status().isForbidden())
-                .andExpect(header().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));
-    }
-
-    @Test
     @DisplayName("허용되지 않은 요청 헤더가 포함된 preflight 요청은 거부된다")
     void preflight_DisallowedHeader() throws Exception {
         mockMvc.perform(options("/api/auth/login")

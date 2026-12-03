@@ -9,10 +9,10 @@ import org.springframework.web.client.RestClient;
 public class GeminiClientConfig {
 
     @Bean
-    public RestClient geminiRestClient(GeminiClientProperties properties) {
+    public RestClient geminiRestClient(GeminiClientProperties properties, GeminiRouterProperties routerProperties) {
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(properties.connectTimeout());
-        factory.setReadTimeout(properties.readTimeout());
+        factory.setReadTimeout(routerProperties.readTimeout());
 
         return RestClient.builder()
                 .baseUrl(properties.baseUrl())

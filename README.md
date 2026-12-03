@@ -64,7 +64,7 @@ com.vitaltrip.vitaltrip
 
 ### 장애 대응
 
-Gemini 호출(`gemini`, `symptomRouter`)에 Resilience4j 서킷 브레이커를 적용했습니다. 설정은 `src/main/resources/config/resilience.yml`에 있습니다.
+Gemini 증상 라우팅 호출(`symptomRouter`)에 Resilience4j 서킷 브레이커를 적용했습니다. 설정은 `src/main/resources/config/resilience.yml`에 있습니다.
 
 ## API 개요
 
@@ -82,7 +82,6 @@ Gemini 호출(`gemini`, `symptomRouter`)에 Resilience4j 서킷 브레이커를 
 | POST | `/api/v2/first-aid/route` | 증상 → 응급처치 가이드 라우팅 |
 | GET | `/api/v2/first-aid/guides` | 가이드 목록 |
 | GET | `/api/v2/first-aid/guides/{guideId}` | 가이드 상세 |
-| POST | `/api/first-aid/advice` | (v1) Gemini 생성형 응급처치 조언 |
 | GET | `/api/location/nearby` | 주변 의료기관 검색 |
 | POST | `/api/location/identify-country` | 좌표 기반 국가 판별 · 응급 연락처 |
 | GET | `/api/news/medical` | 의료 뉴스 |
@@ -155,7 +154,7 @@ DB 스키마는 애플리케이션 기동 시 Flyway(`src/main/resources/db/migr
 
 ## 부하 테스트
 
-외부 API(Gemini, BigDataCloud)를 WireMock 스텁으로 대체한 환경에서 k6로 응급처치 API(v1 `/api/first-aid/advice`)의 기준 성능과 장애 격리를 검증합니다.
+외부 API(Gemini, BigDataCloud)를 WireMock 스텁으로 대체한 환경에서 k6로 응급처치 라우팅 API(`/api/v2/first-aid/route`)의 기준 성능과 장애 격리를 검증합니다.
 
 ```bash
 # 1. 테스트 환경 기동 (app:8080, actuator:9090, WireMock:8090, MySQL)

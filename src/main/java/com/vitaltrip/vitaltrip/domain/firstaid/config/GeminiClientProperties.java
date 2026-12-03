@@ -12,8 +12,6 @@ import java.time.Duration;
 public record GeminiClientProperties(
         @NotBlank String apiKey,
         @NotBlank String baseUrl,
-        @NotBlank String model,
-        @NotNull Duration connectTimeout,
-        @NotNull Duration readTimeout
+        @NotNull Duration connectTimeout
 ) {
 }
