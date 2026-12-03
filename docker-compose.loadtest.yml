@@ -48,7 +48,7 @@ services:
 
       GEMINI_BASE_URL: http://stub:8080/v1beta/models
       GEMINI_API_KEY: dummy
-      GEMINI_MODEL: gemini-3.5-flash
+      GEMINI_ROUTER_MODEL: gemini-3.5-flash-lite
       BIG_DATA_CLOUD_BASE_URL: http://stub:8080
 
       GOOGLE_PLACES_API_KEY: dummy

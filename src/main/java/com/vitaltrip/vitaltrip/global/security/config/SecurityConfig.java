@@ -1,6 +1,5 @@
 package com.vitaltrip.vitaltrip.global.security.config;
 
-import com.vitaltrip.vitaltrip.global.security.filter.FirstAidAuthenticationFilter;
 import com.vitaltrip.vitaltrip.global.security.filter.JwtAuthenticationFilter;
 import com.vitaltrip.vitaltrip.domain.auth.handler.SimpleOAuth2SuccessHandler;
 
@@ -30,7 +29,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final FirstAidAuthenticationFilter firstAidAuthenticationFilter;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final SimpleOAuth2SuccessHandler oAuth2SuccessHandler;
     private final CorsProperties corsProperties;
@@ -48,33 +46,8 @@ public class SecurityConfig {
 
     @Bean
     @Order(1)
-    public SecurityFilterChain firstAidFilterChain(HttpSecurity http) throws Exception {
-        return http
-                .securityMatcher("/api/first-aid/**")
-                .csrf(AbstractHttpConfigurer::disable)
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                )
-                .authorizeHttpRequests(auth -> auth
-                        .anyRequest().authenticated()
-                )
-                .addFilterBefore(firstAidAuthenticationFilter,
-                        UsernamePasswordAuthenticationFilter.class)
-                .exceptionHandling(exceptions -> exceptions
-                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
-                )
-                .headers(headers -> headers
-                        .frameOptions(FrameOptionsConfig::sameOrigin)
-                )
-                .build();
-    }
-
-    @Bean
-    @Order(2)
     public SecurityFilterChain mainFilterChain(HttpSecurity http) throws Exception {
         return http
-                .securityMatcher(request -> !request.getRequestURI().startsWith("/api/first-aid"))
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(session ->
