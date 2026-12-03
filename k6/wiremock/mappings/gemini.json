@@ -6,7 +6,7 @@
   },
   "response": {
     "status": 200,
-    "fixedDelayMilliseconds": 4000,
+    "fixedDelayMilliseconds": 1000,
     "headers": { "Content-Type": "application/json" },
     "jsonBody": {
       "candidates": [
@@ -15,7 +15,7 @@
             "role": "model",
             "parts": [
               {
-                "text": "CONTENT:\nMove away from the heat source immediately\nCool the burn with cool running water for 10-15 minutes\nDo not apply ice directly to the burned area\nApply a loose sterile gauze bandage\nCall emergency services if the burn is severe or you are unsure\n\nSUMMARY:\nImmediate cooling and proper burn care are essential to prevent further tissue damage.\n\nRECOMMENDED_ACTION:\nCall emergency services immediately and cool the burn with running water\n\nDISCLAIMER:\nThis is temporary AI first aid advice. Please consult a medical professional as soon as possible."
+                "text": "BLEEDING"
               }
             ]
           },
@@ -24,10 +24,11 @@
         }
       ],
       "usageMetadata": {
-        "promptTokenCount": 1450,
-        "candidatesTokenCount": 210,
-        "totalTokenCount": 1660
-      }
+        "promptTokenCount": 450,
+        "candidatesTokenCount": 2,
+        "totalTokenCount": 452
+      },
+      "modelVersion": "gemini-3.5-flash-lite"
     }
   }
 }

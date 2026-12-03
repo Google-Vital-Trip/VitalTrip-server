@@ -6,33 +6,23 @@ const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080';
 const MGMT_URL = __ENV.MGMT_URL || 'http://localhost:9090';
 const STUB_ADMIN_URL = __ENV.STUB_ADMIN_URL || 'http://localhost:8090/__admin';
 
-const SYMPTOM_TYPES = ['BLEEDING', 'BURNS', 'FRACTURE', 'ALLERGIC_REACTION', 'SEIZURE'];
-const JSON_HEADERS = { headers: { 'Content-Type': 'application/json' } };
+const SYMPTOM_DETAILS = [
+    '계단에서 넘어져 다리에서 피가 많이 납니다',
+    '뜨거운 물에 손을 데었어요',
+    '넘어져서 팔이 부어오르고 움직이지 않아요',
+    '땅콩을 먹고 입술이 붓고 숨쉬기 힘들어요',
+    '갑자기 쓰러져서 몸을 떨고 있어요',
+];
+const JSON_HEADERS = { headers: { 'Content-Type': 'application/json', 'Accept-Language': 'ko' } };
 
-const NORMAL_DELAY_MS = 4000;
+const NORMAL_DELAY_MS = 1000;
 const DEGRADED_DELAY_MS = 60000;
 
 const DEGRADE_START_SEC = 120;
 const DEGRADE_END_SEC = 300;
 const TEST_DURATION_SEC = 600;
 
-const GEMINI_STUB_TEXT = [
-    'CONTENT:',
-    'Move away from the heat source immediately',
-    'Cool the burn with cool running water for 10-15 minutes',
-    'Do not apply ice directly to the burned area',
-    'Apply a loose sterile gauze bandage',
-    'Call emergency services if the burn is severe or you are unsure',
-    '',
-    'SUMMARY:',
-    'Immediate cooling and proper burn care are essential to prevent further tissue damage.',
-    '',
-    'RECOMMENDED_ACTION:',
-    'Call emergency services immediately and cool the burn with running water',
-    '',
-    'DISCLAIMER:',
-    'This is temporary AI first aid advice. Please consult a medical professional as soon as possible.',
-].join('\n');
+const GEMINI_STUB_TEXT = 'BLEEDING';
 
 const tomcatBusyThreads = new Trend('tomcat_busy_threads');
 const circuitOpenRate = new Rate('circuit_open_rate');
@@ -126,9 +116,8 @@ export function setup() {
     setGeminiDelay(NORMAL_DELAY_MS);
 
     const probe = http.post(
-        `${BASE_URL}/api/first-aid/advice`,
+        `${BASE_URL}/api/v2/first-aid/route`,
         JSON.stringify({
-            symptomType: 'BURNS',
             symptomDetail: 'warmup',
             latitude: 37.5665,
             longitude: 126.978,
@@ -156,10 +145,9 @@ export function requestFirstAid(data) {
     const phase = phaseAt((Date.now() - data.startedAt) / 1000);
 
     const res = http.post(
-        `${BASE_URL}/api/first-aid/advice`,
+        `${BASE_URL}/api/v2/first-aid/route`,
         JSON.stringify({
-            symptomType: SYMPTOM_TYPES[__ITER % SYMPTOM_TYPES.length],
-            symptomDetail: '계단에서 넘어져 다리에서 피가 많이 납니다',
+            symptomDetail: SYMPTOM_DETAILS[__ITER % SYMPTOM_DETAILS.length],
             latitude: 37.5665,
             longitude: 126.978,
         }),
@@ -171,7 +159,7 @@ export function requestFirstAid(data) {
     }
 
     const servedByFallback =
-        res.status === 200 && res.json('data.aiAvailable') === false;
+        res.status === 200 && res.json('data.status') === 'UNAVAILABLE';
     fallbackRate.add(servedByFallback, { phase });
 
     check(
@@ -180,9 +168,9 @@ export function requestFirstAid(data) {
             'status is 200': (r) => r.status === 200,
             'actionable response': (r) => {
                 const data = r.json('data');
-                return data.aiAvailable === true
-                    ? data.content !== null
-                    : data.identificationResponse.emergencyContact !== null;
+                return data.status === 'MATCHED'
+                    ? data.guide !== null
+                    : data.guides.length > 0 && data.emergencyNumber !== null;
             },
         },
         { phase }
@@ -217,7 +205,7 @@ export function observeServerState(data) {
 
     let circuitState = 'N/A';
     if (circuitRes.status === 200) {
-        circuitState = circuitRes.json('circuitBreakers.gemini.state') || 'UNKNOWN';
+        circuitState = circuitRes.json('circuitBreakers.symptomRouter.state') || 'UNKNOWN';
         circuitOpenRate.add(circuitState === 'OPEN' || circuitState === 'FORCED_OPEN');
 
         if (circuitState !== lastCircuitState) {

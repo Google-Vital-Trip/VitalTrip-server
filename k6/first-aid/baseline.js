@@ -14,21 +14,19 @@ export const options = {
 
 export default function () {
     const res = http.post(
-        `${BASE_URL}/api/first-aid/advice`,
+        `${BASE_URL}/api/v2/first-aid/route`,
         JSON.stringify({
-            symptomType: 'BURNS',
-            symptomDetail: '뜨거운 물에 손을 데었어요',
+            symptomDetail: '계단에서 넘어져 다리에서 피가 많이 납니다',
             latitude: 37.5665,
             longitude: 126.978,
         }),
-        { headers: { 'Content-Type': 'application/json' } }
+        { headers: { 'Content-Type': 'application/json', 'Accept-Language': 'ko' } }
     );
 
     check(res, {
         'status is 200': (r) => r.status === 200,
-        'country identified': (r) =>
-            r.json('data.identificationResponse.countryCode') === 'KR',
-        'ai response served': (r) => r.json('data.content') !== null,
+        'guide matched': (r) => r.json('data.status') === 'MATCHED',
+        'emergency number resolved': (r) => r.json('data.emergencyNumber') === '119',
     });
 
     sleep(1);
